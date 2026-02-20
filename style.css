@@ -19,7 +19,7 @@ body {
     border-radius: 10px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     text-align: center;
-    max-width: 500px;
+    max-width: 900px;
 }
 
 h1 {
@@ -30,6 +30,20 @@ h1 {
 p {
     color: #666;
     margin-bottom: 2rem;
+}
+
+form {
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+form input[type="text"], form input[type="number"] {
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1rem;
 }
 
 button {
@@ -52,4 +66,24 @@ button:hover {
     padding: 1rem;
     color: #333;
     font-weight: bold;
+}
+
+table {
+    width: 800px;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    text-align: left;
+}
+
+tr {
+    height: 50px;
+    display: grid;
+    grid-template-columns: 160px 150px 150px 60px 280px;
+    align-items: center;
+    border-bottom: solid 1px #ccc;
+}
+
+td {
+    text-align: left;
+    padding: 0 10px;
 }
