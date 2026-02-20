@@ -17,6 +17,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentUser = null;
     let currentRole = null;
+    // Rental history helpers
+    function getRentalHistory() {
+        return JSON.parse(localStorage.getItem('rentalHistory') || '[]');
+    }
+    function setRentalHistory(history) {
+        localStorage.setItem('rentalHistory', JSON.stringify(history));
+    }
 
     function getBoats() {
         return JSON.parse(localStorage.getItem('boats') || '[]');
@@ -62,6 +69,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (val) renters.push(val);
             });
             boat.renters = renters;
+            // Add rental history entries for each renter
+            const history = getRentalHistory();
+            const now = new Date().toISOString();
+            renters.forEach(renter => {
+                history.push({
+                    boatName: boat.name,
+                    customer: renter,
+                    start: now,
+                    end: null
+                });
+            });
+            setRentalHistory(history);
             setBoats(boats);
             rentBoatModal.style.display = 'none';
             loadBoats();
@@ -72,16 +91,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const boats = getBoats();
         const boat = boats[idx];
         if (boat.renters && boat.renters.includes(currentUser)) {
-            boat.renters = [];
-            setBoats(boats);
-            loadBoats();
-        }
-    }
-
-    function returnBoat(idx) {
-        const boats = getBoats();
-        const boat = boats[idx];
-        if (boat.renters && boat.renters.includes(currentUser)) {
+            // Set end time for all renters of this boat
+            const history = getRentalHistory();
+            const now = new Date().toISOString();
+            if (boat.renters) {
+                boat.renters.forEach(renter => {
+                    // Find the latest open rental for this boat and renter
+                    for (let i = history.length - 1; i >= 0; i--) {
+                        if (history[i].boatName === boat.name && history[i].customer === renter && !history[i].end) {
+                            history[i].end = now;
+                            break;
+                        }
+                    }
+                });
+            }
+            setRentalHistory(history);
             boat.renters = [];
             setBoats(boats);
             loadBoats();
