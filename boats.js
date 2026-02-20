@@ -15,6 +15,7 @@ export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
         <input type="text" id="boatName" placeholder="Boat Name" required />
         <input type="text" id="boatType" placeholder="Boat Type" required />
         <input type="number" id="boatSeats" placeholder="Number of Seats" min="1" required />
+        <input type="number" id="boatPrice" placeholder="Price (CHF/h)" min="0" step="0.01" required />
         <button type="submit">Add Boat</button>
     </form>`;
     html += `<h2>Boats</h2>
@@ -25,6 +26,7 @@ export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
                     <th>Name</th>
                     <th>Type</th>
                     <th>Seats</th>
+                    <th>Price (CHF/h)</th>
                     <th>Status</th>
                 </tr>
             </thead>
@@ -39,6 +41,7 @@ export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
             <td>${boat.name}</td>
             <td>${boat.type}</td>
             <td>${boat.seats}</td>
+            <td>${boat.price ? boat.price : ''}</td>
             <td>${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(', ')}` : 'In Dock'}</td>
         `;
         tbody.appendChild(tr);
@@ -51,8 +54,9 @@ export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
             const name = form.querySelector('#boatName').value.trim();
             const type = form.querySelector('#boatType').value.trim();
             const seats = form.querySelector('#boatSeats').value.trim();
-            if (!name || !type || !seats) return;
-            if (onAddBoat) onAddBoat({ name, type, seats });
+            const price = form.querySelector('#boatPrice').value.trim();
+            if (!name || !type || !seats || !price) return;
+            if (onAddBoat) onAddBoat({ name, type, seats, price });
         };
     }
     // Edit button logic
@@ -73,6 +77,7 @@ export function renderCustomerBoats(container, boats, currentUser, onRent, onRet
                     <th>Name</th>
                     <th>Type</th>
                     <th>Seats</th>
+                    <th>Price (CHF/h)</th>
                     <th>Status</th>
                 </tr>
             </thead>
@@ -93,7 +98,8 @@ export function renderCustomerBoats(container, boats, currentUser, onRent, onRet
             <td>${boat.name}</td>
             <td>${boat.type}</td>
             <td>${boat.seats}</td>
-            <td>${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(', ')}` : 'In Dock'}</td>
+            <td>${boat.price ? boat.price : ''}</td>
+            <td>${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(',')}` : 'In Dock'}</td>
         `;
         tbody.appendChild(tr);
     });

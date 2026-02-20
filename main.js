@@ -86,6 +86,7 @@ function showEditBoat(idx) {
         <label>Name: <input type="text" id="editBoatName" value="${boat.name}" required /></label><br/>
         <label>Type: <input type="text" id="editBoatType" value="${boat.type}" required /></label><br/>
         <label>Seats: <input type="number" id="editBoatSeats" value="${boat.seats}" min="1" required /></label><br/>
+        <label>Price (CHF/h): <input type="number" id="editBoatPrice" value="${boat.price ? boat.price : ''}" min="0" step="0.01" required /></label><br/>
         <button type="submit">Save</button>
     `;
     form.onsubmit = (e) => {
@@ -93,6 +94,7 @@ function showEditBoat(idx) {
         boat.name = form.querySelector('#editBoatName').value.trim();
         boat.type = form.querySelector('#editBoatType').value.trim();
         boat.seats = form.querySelector('#editBoatSeats').value.trim();
+        boat.price = form.querySelector('#editBoatPrice').value.trim();
         boats[idx] = boat;
         setBoats(boats);
         showMain();
