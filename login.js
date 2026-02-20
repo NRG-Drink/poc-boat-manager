@@ -7,6 +7,7 @@ export function renderLogin(container, onLogin) {
             <input type="text" id="username" required />
             <button type="submit">Login</button>
         </form>
+        <button id="managerLoginBtn" style="margin-top:1rem;">Login as Manager</button>
     `;
     const loginForm = container.querySelector('#loginForm');
     loginForm.onsubmit = (e) => {
@@ -15,6 +16,8 @@ export function renderLogin(container, onLogin) {
         if (!username) return;
         onLogin(username);
     };
+    const managerBtn = container.querySelector('#managerLoginBtn');
+    managerBtn.onclick = () => onLogin('manager');
 }
 
 export function renderUserInfo(container, username, role, onLogout) {
