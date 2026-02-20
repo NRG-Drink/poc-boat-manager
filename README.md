@@ -1,4 +1,4 @@
-# Ruder App
+# Boat Manager
 
 A simple, user-friendly boat rental web application. No installation or coding required.
 
