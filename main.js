@@ -21,6 +21,7 @@ function showLogin() {
 function showMain() {
     app.innerHTML = '';
     const userInfoDiv = document.createElement('div');
+    userInfoDiv.style.marginBottom = '1rem';
     renderUserInfo(userInfoDiv, currentUser, currentRole, () => {
         currentUser = null;
         currentRole = null;
