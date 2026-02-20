@@ -1,4 +1,5 @@
 // history.js - Handles rental history UI
+import { getBoats } from './storage.js';
 
 export function renderHistory(container, history, currentUser) {
     const filtered = history.filter(h => h.customer === currentUser);
@@ -6,10 +7,29 @@ export function renderHistory(container, history, currentUser) {
         container.innerHTML = '<h3>Rental History</h3><p>No rentals yet.</p>';
         return;
     }
-    let html = '<h3>Rental History</h3><table style="width:100%;text-align:left;vertical-align:middle"><thead><tr><th>Boat</th><th>Start</th><th>End</th></tr></thead><tbody>';
+
+let html = '<h3>Rental History</h3><table style="width:100%;text-align:left;vertical-align:middle"><thead><tr><th>Boat</th><th>Start</th><th>End</th><th>Duration</th><th>Price</th><th>Total Price</th></tr></thead><tbody>';
+    let grandTotal = 0;
+    const boats = getBoats();
     filtered.slice().reverse().forEach(entry => {
-        html += `<tr><td style="text-align:left;vertical-align:middle">${entry.boatName}</td><td style="text-align:left;vertical-align:middle">${entry.start ? new Date(entry.start).toLocaleString() : ''}</td><td style="text-align:left;vertical-align:middle">${entry.end ? new Date(entry.end).toLocaleString() : (entry.start ? 'Active' : '')}</td></tr>`;
+        const boat = boats.find(b => b.name === entry.boatName);
+        const price = boat && boat.price ? parseFloat(boat.price) : 0;
+        let duration = '';
+        let total = '';
+        if (entry.start && entry.end) {
+            const start = new Date(entry.start);
+            const end = new Date(entry.end);
+            const hours = Math.max((end - start) / 1000 / 3600, 0.01);
+            duration = hours.toFixed(2) + ' h';
+            total = (hours * price).toFixed(2);
+            grandTotal += parseFloat(total);
+        } else if (entry.start) {
+            duration = 'Active';
+            total = '';
+        }
+        html += `<tr><td style="text-align:left;vertical-align:middle">${entry.boatName}</td><td style="text-align:left;vertical-align:middle">${entry.start ? new Date(entry.start).toLocaleString() : ''}</td><td style="text-align:left;vertical-align:middle">${entry.end ? new Date(entry.end).toLocaleString() : (entry.start ? 'Active' : '')}</td><td>${duration}</td><td>${price.toFixed(2)}</td><td>${total}</td></tr>`;
     });
+    html += `<div style="margin-top:1rem;font-weight:bold">Grand Total: CHF ${grandTotal.toFixed(2)}</div>`;
     html += '</tbody></table>';
     container.innerHTML = html;
 }

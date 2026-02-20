@@ -42,7 +42,7 @@ export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
             <td>${boat.type}</td>
             <td>${boat.seats}</td>
             <td>${boat.price ? boat.price : ''}</td>
-            <td>${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(', ')}` : 'In Dock'}</td>
+            <td style="word-break:break-all;white-space:pre-line;">${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(', ')}` : 'In Dock'}</td>
         `;
         tbody.appendChild(tr);
     });
@@ -99,7 +99,7 @@ export function renderCustomerBoats(container, boats, currentUser, onRent, onRet
             <td>${boat.type}</td>
             <td>${boat.seats}</td>
             <td>${boat.price ? boat.price : ''}</td>
-            <td>${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(',')}` : 'In Dock'}</td>
+            <td style="word-break:break-all;white-space:pre-line;">${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(', ')}` : 'In Dock'}</td>
         `;
         tbody.appendChild(tr);
     });
