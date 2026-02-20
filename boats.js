@@ -1,8 +1,8 @@
 // boats.js - Handles boat list, rent, and return UI
 
-export function renderBoats(container, boats, currentUser, currentRole, onRent, onReturn, onAddBoat, onEdit) {
+export function renderBoats(container, boats, currentUser, currentRole, onRent, onReturn, onAddBoat, onEdit, onRemoveBoat) {
     if (currentRole === 'manager') {
-        renderManagerBoats(container, boats, onAddBoat, onEdit);
+        renderManagerBoats(container, boats, onAddBoat, onEdit, onRemoveBoat);
     } else if (currentRole === 'customer') {
         renderCustomerBoats(container, boats, currentUser, onRent, onReturn);
     } else {
@@ -10,7 +10,7 @@ export function renderBoats(container, boats, currentUser, currentRole, onRent, 
     }
 }
 
-export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
+export function renderManagerBoats(container, boats, onAddBoat, onEdit, onRemoveBoat) {
     let html = `<form id="boatForm">
         <input type="text" id="boatName" placeholder="Boat Name" required />
         <input type="text" id="boatType" placeholder="Boat Type" required />
@@ -19,10 +19,11 @@ export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
         <button type="submit">Add Boat</button>
     </form>`;
     html += `<h2>Boats</h2>
-        <table id="boatTable" style="width:100%;margin-bottom:2rem;text-align:left;">
+        <table id="boatTable" class="boatTable manager" style="width:100%;margin-bottom:2rem;text-align:left;">
             <thead>
                 <tr>
                     <th>Edit</th>
+                    <th>Remove</th>
                     <th>Name</th>
                     <th>Type</th>
                     <th>Seats</th>
@@ -38,6 +39,7 @@ export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td><button data-edit="${idx}">Edit</button></td>
+            <td><button data-remove="${idx}">Remove</button></td>
             <td>${boat.name}</td>
             <td>${boat.type}</td>
             <td>${boat.seats}</td>
@@ -66,11 +68,18 @@ export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
             if (onEdit) onEdit(idx);
         };
     });
+    // Remove button logic
+    tbody.querySelectorAll('button[data-remove]').forEach(btn => {
+        btn.onclick = (e) => {
+            const idx = parseInt(e.target.getAttribute('data-remove'), 10);
+            if (typeof onRemoveBoat === 'function') onRemoveBoat(idx);
+        };
+    });
 }
 
 export function renderCustomerBoats(container, boats, currentUser, onRent, onReturn) {
     let html = `<h2>Boats</h2>
-        <table id="boatTable" style="width:100%;margin-bottom:2rem;text-align:left;">
+        <table id="boatTable" class="boatTable customer" style="width:100%;margin-bottom:2rem;text-align:left;">
             <thead>
                 <tr>
                     <th>Rent/Return</th>

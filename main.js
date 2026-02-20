@@ -69,6 +69,13 @@ function showMain() {
     // onEdit
     (idx) => {
         showEditBoat(idx);
+    },
+    // onRemoveBoat
+    (idx) => {
+        const boats = getBoats();
+        boats.splice(idx, 1);
+        setBoats(boats);
+        showMain();
     }
 );
 
