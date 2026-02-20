@@ -1,7 +1,7 @@
 // main.js - Entry point, manages navigation and view rendering
 import { renderLogin, renderUserInfo } from './login.js';
 import { renderBoats } from './boats.js';
-import { renderHistory } from './history.js';
+import { renderCustomerHistory, renderManagerHistory } from './history.js';
 import { getRentalHistory, setRentalHistory, getBoats, setBoats } from './storage.js';
 import showRentBoat from './showRentBoat.js';
 
@@ -131,7 +131,7 @@ function showHistory() {
     backBtn.onclick = showMain;
     app.appendChild(backBtn);
     const historyDiv = document.createElement('div');
-    renderHistory(historyDiv, getRentalHistory(), currentUser);
+    renderCustomerHistory(historyDiv, getRentalHistory(), currentUser);
     app.appendChild(historyDiv);
 }
 
@@ -142,7 +142,7 @@ function showHistoryAll() {
     backBtn.onclick = showMain;
     app.appendChild(backBtn);
     const historyDiv = document.createElement('div');
-    renderHistory(historyDiv, getRentalHistory(), null);
+    renderManagerHistory(historyDiv, getRentalHistory());
     app.appendChild(historyDiv);
 }
 
