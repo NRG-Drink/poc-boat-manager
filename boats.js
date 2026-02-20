@@ -1,8 +1,8 @@
 // boats.js - Handles boat list, rent, and return UI
 
-export function renderBoats(container, boats, currentUser, currentRole, onRent, onReturn, onAddBoat) {
+export function renderBoats(container, boats, currentUser, currentRole, onRent, onReturn, onAddBoat, onEdit) {
     if (currentRole === 'manager') {
-        renderManagerBoats(container, boats, onAddBoat);
+        renderManagerBoats(container, boats, onAddBoat, onEdit);
     } else if (currentRole === 'customer') {
         renderCustomerBoats(container, boats, currentUser, onRent, onReturn);
     } else {
@@ -10,7 +10,7 @@ export function renderBoats(container, boats, currentUser, currentRole, onRent, 
     }
 }
 
-export function renderManagerBoats(container, boats, onAddBoat) {
+export function renderManagerBoats(container, boats, onAddBoat, onEdit) {
     let html = `<form id="boatForm">
         <input type="text" id="boatName" placeholder="Boat Name" required />
         <input type="text" id="boatType" placeholder="Boat Type" required />
@@ -55,11 +55,11 @@ export function renderManagerBoats(container, boats, onAddBoat) {
             if (onAddBoat) onAddBoat({ name, type, seats });
         };
     }
-    // Edit button logic placeholder
+    // Edit button logic
     tbody.querySelectorAll('button[data-edit]').forEach(btn => {
         btn.onclick = (e) => {
             const idx = parseInt(e.target.getAttribute('data-edit'), 10);
-            alert('Edit logic not yet implemented for boat #' + idx);
+            if (onEdit) onEdit(idx);
         };
     });
 }
@@ -102,12 +102,14 @@ export function renderCustomerBoats(container, boats, currentUser, onRent, onRet
         btn.onclick = (e) => {
             const idx = parseInt(e.target.getAttribute('data-rent'), 10);
             if (onRent) onRent(idx);
+            else if (window.showRentBoat) window.showRentBoat(idx);
         };
     });
     tbody.querySelectorAll('button[data-return]').forEach(btn => {
         btn.onclick = (e) => {
             const idx = parseInt(e.target.getAttribute('data-return'), 10);
             if (onReturn) onReturn(idx);
+            // No else: only renters can return, handled in main.js
         };
     });
 }

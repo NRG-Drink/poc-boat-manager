@@ -3,6 +3,8 @@ import { renderLogin, renderUserInfo } from './login.js';
 import { renderBoats } from './boats.js';
 import { renderHistory } from './history.js';
 import { getRentalHistory, setRentalHistory, getBoats, setBoats } from './storage.js';
+import showRentBoat from './showRentBoat.js';
+
 
 const app = document.getElementById('app');
 let currentUser = null;
@@ -34,11 +36,28 @@ function showMain() {
     currentRole,
     // onRent
     (idx) => {
-        alert('Rent logic not yet implemented');
+        showRentBoat(idx, currentUser, showMain);
     },
     // onReturn
     (idx) => {
-        alert('Return logic not yet implemented');
+        const boats = getBoats();
+        const boat = boats[idx];
+        if (!boat.renters || !boat.renters.includes(currentUser)) return;
+        // End history for all renters
+        const history = getRentalHistory();
+        const now = new Date().toISOString();
+        boat.renters.forEach(renter => {
+            for (let i = history.length - 1; i >= 0; i--) {
+                if (history[i].boatName === boat.name && history[i].customer === renter && !history[i].end) {
+                    history[i].end = now;
+                    break;
+                }
+            }
+        });
+        boat.renters = [];
+        setRentalHistory(history);
+        setBoats(boats);
+        showMain();
     },
     // onAddBoat
     (boat) => {
@@ -46,8 +65,41 @@ function showMain() {
         boats.push(boat);
         setBoats(boats);
         showMain();
+    },
+    // onEdit
+    (idx) => {
+        showEditBoat(idx);
     }
 );
+
+function showEditBoat(idx) {
+    const boats = getBoats();
+    const boat = boats[idx];
+    app.innerHTML = '';
+    const backBtn = document.createElement('button');
+    backBtn.textContent = 'Back';
+    backBtn.onclick = showMain;
+    app.appendChild(backBtn);
+    const form = document.createElement('form');
+    form.innerHTML = `
+        <h2>Edit Boat</h2>
+        <label>Name: <input type="text" id="editBoatName" value="${boat.name}" required /></label><br/>
+        <label>Type: <input type="text" id="editBoatType" value="${boat.type}" required /></label><br/>
+        <label>Seats: <input type="number" id="editBoatSeats" value="${boat.seats}" min="1" required /></label><br/>
+        <button type="submit">Save</button>
+    `;
+    form.onsubmit = (e) => {
+        e.preventDefault();
+        boat.name = form.querySelector('#editBoatName').value.trim();
+        boat.type = form.querySelector('#editBoatType').value.trim();
+        boat.seats = form.querySelector('#editBoatSeats').value.trim();
+        boats[idx] = boat;
+        setBoats(boats);
+        showMain();
+    };
+    app.appendChild(form);
+}
+
     app.appendChild(boatsDiv);
     // History button
     if (currentRole === 'customer') {
