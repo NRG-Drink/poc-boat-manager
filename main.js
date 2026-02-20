@@ -27,7 +27,27 @@ function showMain() {
     app.appendChild(userInfoDiv);
     // Boats view
     const boatsDiv = document.createElement('div');
-    renderBoats(boatsDiv, getBoats(), currentUser, currentRole, null, null, null);
+    renderBoats(
+    boatsDiv,
+    getBoats(),
+    currentUser,
+    currentRole,
+    // onRent
+    (idx) => {
+        alert('Rent logic not yet implemented');
+    },
+    // onReturn
+    (idx) => {
+        alert('Return logic not yet implemented');
+    },
+    // onAddBoat
+    (boat) => {
+        const boats = getBoats();
+        boats.push(boat);
+        setBoats(boats);
+        showMain();
+    }
+);
     app.appendChild(boatsDiv);
     // History button
     if (currentRole === 'customer') {

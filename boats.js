@@ -1,20 +1,26 @@
 // boats.js - Handles boat list, rent, and return UI
 
 export function renderBoats(container, boats, currentUser, currentRole, onRent, onReturn, onAddBoat) {
-    let html = '';
     if (currentRole === 'manager') {
-        html += `<form id="boatForm">
-            <input type="text" id="boatName" placeholder="Boat Name" required />
-            <input type="text" id="boatType" placeholder="Boat Type" required />
-            <input type="number" id="boatSeats" placeholder="Number of Seats" min="1" required />
-            <button type="submit">Add Boat</button>
-        </form>`;
+        renderManagerBoats(container, boats, onAddBoat);
+    } else if (currentRole === 'customer') {
+        renderCustomerBoats(container, boats, currentUser, onRent, onReturn);
+    } else {
+        container.innerHTML = '<p>No access.</p>';
     }
+}
+
+export function renderManagerBoats(container, boats, onAddBoat) {
+    let html = `<form id="boatForm">
+        <input type="text" id="boatName" placeholder="Boat Name" required />
+        <input type="text" id="boatType" placeholder="Boat Type" required />
+        <input type="number" id="boatSeats" placeholder="Number of Seats" min="1" required />
+        <button type="submit">Add Boat</button>
+    </form>`;
     html += `<h2>Boats</h2>
         <table id="boatTable" style="width:100%;margin-bottom:2rem;text-align:left;">
             <thead>
                 <tr>
-                    <th>Rent</th>
                     <th>Edit</th>
                     <th>Name</th>
                     <th>Type</th>
@@ -23,9 +29,85 @@ export function renderBoats(container, boats, currentUser, currentRole, onRent, 
                 </tr>
             </thead>
             <tbody id="boatTableBody"></tbody>
-        </table>
-        <div id="editBoatModal" style="display:none;"></div>
-        <div id="rentBoatModal" style="display:none;"></div>`;
+        </table>`;
     container.innerHTML = html;
-    // TODO: Add event listeners for rent, return, add boat
+    const tbody = container.querySelector('#boatTableBody');
+    boats.forEach((boat, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><button data-edit="${idx}">Edit</button></td>
+            <td>${boat.name}</td>
+            <td>${boat.type}</td>
+            <td>${boat.seats}</td>
+            <td>${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(', ')}` : 'In Dock'}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    // Add event listener for add boat
+    const form = container.querySelector('#boatForm');
+    if (form) {
+        form.onsubmit = (e) => {
+            e.preventDefault();
+            const name = form.querySelector('#boatName').value.trim();
+            const type = form.querySelector('#boatType').value.trim();
+            const seats = form.querySelector('#boatSeats').value.trim();
+            if (!name || !type || !seats) return;
+            if (onAddBoat) onAddBoat({ name, type, seats });
+        };
+    }
+    // Edit button logic placeholder
+    tbody.querySelectorAll('button[data-edit]').forEach(btn => {
+        btn.onclick = (e) => {
+            const idx = parseInt(e.target.getAttribute('data-edit'), 10);
+            alert('Edit logic not yet implemented for boat #' + idx);
+        };
+    });
+}
+
+export function renderCustomerBoats(container, boats, currentUser, onRent, onReturn) {
+    let html = `<h2>Boats</h2>
+        <table id="boatTable" style="width:100%;margin-bottom:2rem;text-align:left;">
+            <thead>
+                <tr>
+                    <th>Rent/Return</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Seats</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="boatTableBody"></tbody>
+        </table>`;
+    container.innerHTML = html;
+    const tbody = container.querySelector('#boatTableBody');
+    boats.forEach((boat, idx) => {
+        const tr = document.createElement('tr');
+        let actionCell = '';
+        if (!boat.renters || boat.renters.length === 0) {
+            actionCell = `<button data-rent="${idx}">Rent</button>`;
+        } else if (boat.renters && boat.renters.includes(currentUser)) {
+            actionCell = `<button data-return="${idx}">Return</button>`;
+        }
+        tr.innerHTML = `
+            <td>${actionCell}</td>
+            <td>${boat.name}</td>
+            <td>${boat.type}</td>
+            <td>${boat.seats}</td>
+            <td>${boat.renters && boat.renters.length > 0 ? `Rented by ${boat.renters.join(', ')}` : 'In Dock'}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    // Rent/Return button logic
+    tbody.querySelectorAll('button[data-rent]').forEach(btn => {
+        btn.onclick = (e) => {
+            const idx = parseInt(e.target.getAttribute('data-rent'), 10);
+            if (onRent) onRent(idx);
+        };
+    });
+    tbody.querySelectorAll('button[data-return]').forEach(btn => {
+        btn.onclick = (e) => {
+            const idx = parseInt(e.target.getAttribute('data-return'), 10);
+            if (onReturn) onReturn(idx);
+        };
+    });
 }
