@@ -68,22 +68,48 @@ button:hover {
     font-weight: bold;
 }
 
-table {
+#boatTable {
     width: 100%;
     border-collapse: collapse;
     margin-top: 1rem;
     text-align: left;
+    table-layout: fixed;
 }
 
-tr {
+#boatTable tr {
     height: 50px;
     display: grid;
-    grid-template-columns: 160px 150px 150px 60px 110px 280px;
+    grid-template-columns: 160px 150px 150px 60px 110px 1fr;
     align-items: center;
     border-bottom: solid 1px #ccc;
 }
 
-td {
+#boatTable td {
     text-align: left;
     padding: 0 10px;
+    word-break: break-all;
+    white-space: pre-line;
+}
+
+#historyTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+    text-align: left;
+    table-layout: fixed;
+}
+
+#historyTable tr {
+    height: 40px;
+    border-bottom: solid 1px #ccc;
+    display: grid;
+    grid-template-columns: auto 200px 180px 180px 80px 80px 80px;
+    /* grid-template-columns: auto auto 180px 180px 80px 80px 80px; */
+}
+
+#historyTable td {
+    text-align: left;
+    /* padding: 0 10px; */
+    word-break: break-all;
+    white-space: pre-line;
 }

@@ -2,13 +2,13 @@
 import { getBoats } from './storage.js';
 
 export function renderHistory(container, history, currentUser) {
-    const filtered = history.filter(h => h.customer === currentUser);
+    const filtered = currentUser ? history.filter(h => h.customer === currentUser) : history;
     if (!filtered.length) {
         container.innerHTML = '<h3>Rental History</h3><p>No rentals yet.</p>';
         return;
     }
 
-let html = '<h3>Rental History</h3><table style="width:100%;text-align:left;vertical-align:middle"><thead><tr><th>Boat</th><th>Start</th><th>End</th><th>Duration</th><th>Price</th><th>Total Price</th></tr></thead><tbody>';
+    let html = '<h3>Rental History</h3><table id="historyTable"><thead><tr><th>Customer</th><th>Boat</th><th>Start</th><th>End</th><th>Duration</th><th>Price</th><th>Total Price</th></tr></thead><tbody>';
     let grandTotal = 0;
     const boats = getBoats();
     filtered.slice().reverse().forEach(entry => {
@@ -27,7 +27,7 @@ let html = '<h3>Rental History</h3><table style="width:100%;text-align:left;vert
             duration = 'Active';
             total = '';
         }
-        html += `<tr><td style="text-align:left;vertical-align:middle">${entry.boatName}</td><td style="text-align:left;vertical-align:middle">${entry.start ? new Date(entry.start).toLocaleString() : ''}</td><td style="text-align:left;vertical-align:middle">${entry.end ? new Date(entry.end).toLocaleString() : (entry.start ? 'Active' : '')}</td><td>${duration}</td><td>${price.toFixed(2)}</td><td>${total}</td></tr>`;
+        html += `<tr><td>${entry.customer}</td><td>${entry.boatName}</td><td>${entry.start ? new Date(entry.start).toLocaleString() : ''}</td><td>${entry.end ? new Date(entry.end).toLocaleString() : (entry.start ? 'Active' : '')}</td><td>${duration}</td><td>${price.toFixed(2)}</td><td>${total}</td></tr>`;
     });
     html += `<div style="margin-top:1rem;font-weight:bold">Grand Total: CHF ${grandTotal.toFixed(2)}</div>`;
     html += '</tbody></table>';

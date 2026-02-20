@@ -109,6 +109,11 @@ function showEditBoat(idx) {
         btn.textContent = 'Show My Rental History';
         btn.onclick = () => showHistory();
         app.appendChild(btn);
+    } else if (currentRole === 'manager') {
+        const btn = document.createElement('button');
+        btn.textContent = 'Show All Rental History';
+        btn.onclick = () => showHistoryAll();
+        app.appendChild(btn);
     }
 }
 
@@ -120,6 +125,17 @@ function showHistory() {
     app.appendChild(backBtn);
     const historyDiv = document.createElement('div');
     renderHistory(historyDiv, getRentalHistory(), currentUser);
+    app.appendChild(historyDiv);
+}
+
+function showHistoryAll() {
+    app.innerHTML = '';
+    const backBtn = document.createElement('button');
+    backBtn.textContent = 'Back';
+    backBtn.onclick = showMain;
+    app.appendChild(backBtn);
+    const historyDiv = document.createElement('div');
+    renderHistory(historyDiv, getRentalHistory(), null);
     app.appendChild(historyDiv);
 }
 
